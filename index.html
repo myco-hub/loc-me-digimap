@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loc Me Digi-Map — San Vicente, Camarines Norte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="Loc Me Digi-Map: location-based guide to San Vicente, Camarines Norte with geofenced tour alerts.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="app">
+  <div id="map"></div>
+
+  <div class="ui sbw">
+    <div class="sb">
+      <span class="chip">LOC ME AI</span>
+      <input id="gs" type="search" placeholder="Search San Vicente attractions" autocomplete="off" aria-label="Search places">
+      <button class="bell" id="bell" aria-label="Open alerts">🔔<i id="badge" hidden>0</i></button>
+    </div>
+    <div id="sres" hidden></div>
+    <div class="legend">
+      <span><i style="background:#7c3aed"></i>Church</span>
+      <span><i style="background:#dc2626"></i>Adventure</span>
+      <span><i style="background:#0891b2"></i>Falls</span>
+      <span><i style="background:#16a34a"></i>Nature</span>
+      <span><i style="background:#0d9488"></i>Resort</span>
+      <span><i style="background:#ea580c"></i>Barangay</span>
+      <span><i style="background:#64748b"></i>Office</span>
+    </div>
+    <div class="chips" id="chips">
+      <button data-f="all" class="on">All</button>
+      <button data-f="Church">Churches</button>
+      <button data-f="Adventure">Adventure</button>
+      <button data-f="Nature">Nature</button>
+      <button data-f="Resort">Resorts</button>
+      <button data-f="Barangay">Barangays</button>
+      <button data-f="fav">Saved</button>
+      <button id="bPick">Get coordinates</button>
+      <button id="bMove">Move me</button>
+      <button id="bDemo">Canyoneering Demo</button>
+      <button id="bTour">Full Tour</button>
+    </div>
+  </div>
+
+  <div class="ui chipinfo"><div id="rchip"></div></div>
+
+  <div class="ui ctl">
+    <button class="sq" id="bIn" aria-label="Zoom in">+</button>
+    <button class="sq" id="bOut" aria-label="Zoom out">−</button>
+    <button class="sq" id="bTheme" aria-label="Change theme">◐</button>
+    <button class="sq" id="bGps" aria-label="Use my GPS location">◎</button>
+  </div>
+
+  <div class="ui" id="sheet" hidden></div>
+  <div class="ui" id="toast" hidden role="status"></div>
+
+  <nav class="ui" id="nav" aria-label="Main">
+    <button data-tab="map" class="on"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+    <button data-tab="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</button>
+    <button data-tab="favorites"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Favorites</button>
+    <button data-tab="directions"><svg viewBox="0 0 24 24"><path d="M21 3L3 11l7 3 3 7z"/></svg>Directions</button>
+  </nav>
+
+  <div id="welcome">
+    <div>
+      <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#efe6d0"/><path d="M48 18c-12 0-21 9-21 20 0 15 21 40 21 40s21-25 21-40c0-11-9-20-21-20z" fill="#14532d"/><circle cx="48" cy="38" r="8" fill="#f97316"/></svg>
+      <h1>Loc Me Digi-Map</h1>
+      <p>Guide to <b>San Vicente, Camarines Norte</b> — all 9 barangays, Mananap Falls, the Mananap Canyoneering Eco Adventure, and El Tugawe De Mananap Resort. Only this municipality is covered.</p>
+      <button class="btn" id="start">Start exploring</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
