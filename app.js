@@ -72,7 +72,6 @@
     if (REAL[s.id]) { s.lat = REAL[s.id][0]; s.lng = REAL[s.id][1]; }
   });
 
-  /* Map is limited to a box around all San Vicente places (+ about 2 km margin) */
   const SV_BOUNDS = (() => {
     let w = 1e9, so = 1e9, e = -1e9, n = -1e9;
     SITES.forEach(p => { w = Math.min(w, p.lng); e = Math.max(e, p.lng); so = Math.min(so, p.lat); n = Math.max(n, p.lat); });
@@ -98,7 +97,7 @@
 
   /* ---------- 6. State ---------- */
   const S = {
-    tab:"map", me:{lat:0,lng:0},
+    tab:"map", me:{lat:0,lng:0}, hasMe:false,
     fav: ld("lm.fav",[]), vis: ld("lm.vis",[]), log: ld("lm.log",[]),
     inside:{}, route:null, sel:null, move:false, pick:false,
     unread:0, watch:null, walk:null, from:"me", to:"mananap",
@@ -110,6 +109,7 @@
   let map, meMarker;
   const markers = {}, markerEls = {};
   let layersReady = false;
+  let routeRequest = 0;
 
   /* ---------- 7. Map init (real map: MapLibre GL + OpenFreeMap, OpenStreetMap data) ---------- */
   function initMap() {
@@ -125,6 +125,8 @@
     });
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.on("load", () => { buildAppLayers(); buildMarkers(); updateMe(); fitAll(); updateLabels(); });
+    window.addEventListener("resize", () => map.resize());
+    window.addEventListener("orientationchange", () => requestAnimationFrame(() => map.resize()));
     map.on("click", e => {
       if (S.pick) {
         const t = e.lngLat.lat.toFixed(5) + ", " + e.lngLat.lng.toFixed(5);
@@ -166,53 +168,6 @@
     const b = new maplibregl.LngLatBounds();
     SITES.forEach(s => b.extend([s.lng, s.lat]));
     map.fitBounds(b, { padding: { top: 170, bottom: 120, left: 40, right: 40 }, maxZoom: 14, duration: 0 });
-  }
-
-  /* ---------- 8. Geofence zones ---------- */
-  function circle(lng, lat, rM, steps = 64) {
-    const R = 6378137, latR = lat * Math.PI / 180, lngR = lng * Math.PI / 180, d = rM / R;
-    const out = [];
-    for (let i = 0; i <= steps; i++) {
-      const br = i * 2 * Math.PI / steps;
-      const la2 = Math.asin(Math.sin(latR) * Math.cos(d) + Math.cos(latR) * Math.sin(d) * Math.cos(br));
-      const ln2 = lngR + Math.atan2(Math.sin(br) * Math.sin(d) * Math.cos(latR),
-        Math.cos(d) - Math.sin(latR) * Math.sin(la2));
-      out.push([ln2 * 180 / Math.PI, la2 * 180 / Math.PI]);
-    }
-    return out;
-  }
-
-  function addZones() {
-    if (map.getSource("zones")) return;
-    const features = SITES.map(s => ({
-      type: "Feature",
-      properties: { id: s.id, barangay: s.t === "Barangay", adventure: s.t === "Adventure" },
-      geometry: { type: "Polygon", coordinates: [circle(s.lng, s.lat, s.r)] },
-    }));
-    map.addSource("zones", { type: "geojson", promoteId: "id", data: { type: "FeatureCollection", features } });
-    map.addLayer({
-      id: "zone-fill", type: "fill", source: "zones",
-      paint: {
-        "fill-color": ["case",
-          ["boolean", ["feature-state","inside"], false], "#fbbc04",
-          ["boolean", ["get","adventure"], false], "#dc2626",
-          "#1a73e8"],
-        "fill-opacity": ["case",
-          ["boolean", ["feature-state","inside"], false], 0.22,
-          ["boolean", ["get","barangay"], false], 0.04, 0.07],
-      },
-    });
-    map.addLayer({
-      id: "zone-outline", type: "line", source: "zones",
-      paint: {
-        "line-color": ["case",
-          ["boolean", ["feature-state","inside"], false], "#fbbc04",
-          ["boolean", ["get","adventure"], false], "#dc2626",
-          "#1a73e8"],
-        "line-width": ["case", ["boolean", ["feature-state","inside"], false], 2.5, 1.5],
-        "line-dasharray": [2, 2],
-      },
-    });
   }
 
   /* ---------- 9. Mask ---------- */
@@ -279,9 +234,10 @@
   }
 
   function drawTourRoute() {
+    const request = ++routeRequest;
     S.route = null; drawRoute();
     osrm(TOUR_ROUTE.map(site)).then(r => {
-      if (!map.getSource("route")) return;
+      if (request !== routeRequest || !map.getSource("route")) return;
       map.getSource("route").setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: {},
         geometry: { type: "LineString", coordinates: r.pts.map(p => [p.lng, p.lat]) } }] });
       $("#rchip").innerHTML = `<div class="rchip" style="background:#16a34a;"><span>Full Tour: ${TOUR_ROUTE.length} barangays, ${fmt(r.total)}</span>
@@ -308,10 +264,10 @@
   const cat = s => {
     if (s.t === "Barangay") return "house";
     if (s.t === "Church" || s.t === "Parish" || s.t === "Chapel") return "church";
-    if (s.t === "Adventure") return "spot";
-    if (s.t === "Resort") return "spot";
+    if (s.t === "Adventure") return "adventure";
+    if (s.t === "Resort") return "resort";
     if (s.id === "mananap") return "waterfall";
-    if (s.t === "Nature") return "spot";
+    if (s.t === "Nature") return "tree";
     if (s.t === "Office") return "street";
     return "spot";
   };
@@ -327,7 +283,11 @@
       el.innerHTML = `<div class="body">${ICON[c] || ""}</div>
         <div class="label">${c === "barangay" ? s.b : s.n}</div>`;
       el.addEventListener("click", e => { e.stopPropagation(); openSite(s.id); });
-      markers[s.id] = new maplibregl.Marker({ element: el, anchor: "bottom" })
+      markers[s.id] = new maplibregl.Marker({
+        element: el,
+        anchor: "center",
+        rotationAlignment: "map",
+      })
         .setLngLat([s.lng, s.lat]).addTo(map);
       markerEls[s.id] = el;
     });
@@ -349,6 +309,7 @@
 
   /* ---------- 14. Me + geofence ---------- */
   function updateMe() {
+    if (!S.hasMe) return;
     if (!meMarker) {
       const el = document.createElement("div");
       el.className = "me-marker";
@@ -360,10 +321,12 @@
   function setMe(lat, lng) {
     lat = Math.max(SV_BOUNDS[0][1], Math.min(SV_BOUNDS[1][1], lat));
     lng = Math.max(SV_BOUNDS[0][0], Math.min(SV_BOUNDS[1][0], lng));
+    S.hasMe = true;
     S.me = { lat, lng };
     updateMe();
     checkZones();
     if (S.walk) map.easeTo({ center: [lng, lat], duration: 200 });
+    return true;
   }
 
   function checkZones() {
@@ -372,7 +335,6 @@
       const was = !!S.inside[s.id];
       if (inside && !was) { S.inside[s.id] = 1; onEnter(s); }
       else if (!inside && was) { delete S.inside[s.id]; logEvent("exit", s); }
-      // feature-state removed because the zone circles are gone
     });
   }
 
@@ -474,14 +436,27 @@
   }
 
   function setRoute(from, to) {
-    if (from === to) { toast("Pick two different places", "Choose a different start or destination."); return Promise.resolve(false); }
+    const request = ++routeRequest;
+    if (from === to) {
+      S.route = null;
+      drawRoute();
+      toast("Pick two different places", "Choose a different start or destination.");
+      return Promise.resolve(false);
+    }
     const a = from === "me" ? { lat: S.me.lat, lng: S.me.lng, n: "you" } : site(from);
     return osrm([a, site(to)]).then(r => {
+      if (request !== routeRequest) return false;
       S.route = Object.assign({ from, to }, r);
       drawRoute();
       fitPts(r.pts);
       if (r.offline) toast("Offline route", "No internet, so a straight-line direction is shown.");
       return true;
+    });
+  }
+
+  function updateDirectionsRoute() {
+    setRoute(S.from, S.to).then(() => {
+      if (S.tab === "directions") render();
     });
   }
 
@@ -599,10 +574,9 @@
       const opt = (sel, skipMe) =>
         (skipMe ? "" : `<option value="me"${sel === "me" ? " selected" : ""}>My location</option>`) +
         SITES.map(s => `<option value="${s.id}"${sel === s.id ? " selected" : ""}>${s.n}</option>`).join("");
-      let h = head("Directions", "Real road routes (needs internet)") +
+      let h = head("Directions", "Choose a starting point and destination") +
         `<label for="sf">From</label><select id="sf">${opt(S.from)}</select>
-         <label for="st">To</label><select id="st">${opt(S.to, true)}</select>
-         <button class="btn" data-act="route">Show route</button>`;
+         <label for="st">To</label><select id="st">${opt(S.to, true)}</select>`;
       if (S.route) {
         h += `<p class="sub" style="margin-top:14px"><b>${fmt(S.route.total)}</b>, about ${Math.max(1, Math.round(S.route.total / 83))} min on foot</p>
           <ol>${S.route.steps.map(s => `<li>${s.t}, ${fmt(s.m)}</li>`).join("")}<li>Arrive at ${lbl(S.route.to)}</li></ol>
@@ -679,13 +653,17 @@
     if (g("data-tab")) {
       S.tab = g("data-tab");
       if (S.tab === "alerts") { S.unread = 0; badge(); }
-      render(); return;
+      render();
+      if (S.tab === "directions" && (!S.route || S.route.from !== S.from || S.route.to !== S.to)) {
+        updateDirectionsRoute();
+      }
+      return;
     }
     if (g("data-open")) { openSite(g("data-open")); return; }
     if (g("data-dir")) {
       S.to = g("data-dir");
       if (S.from === S.to) S.from = "me";
-      S.tab = "directions"; render(); return;
+      S.tab = "directions"; render(); updateDirectionsRoute(); return;
     }
     if (g("data-show")) {
       const s = site(g("data-show"));
@@ -695,8 +673,7 @@
       return;
     }
     const a = g("data-act");
-    if (a === "route") { setRoute(S.from, S.to).then(ok => { if (ok) render(); }); }
-    else if (a === "clear") { S.route = null; stopWalk(); drawRoute(); render(); }
+    if (a === "clear") { ++routeRequest; S.route = null; stopWalk(); drawRoute(); render(); }
     else if (a === "walk") walk();
     else if (a === "reset") {
       S.vis = []; S.log = []; S.unread = 0; S.inside = {};
@@ -719,6 +696,7 @@
   sheet.addEventListener("change", e => {
     if (e.target.id === "sf") S.from = e.target.value;
     if (e.target.id === "st") S.to = e.target.value;
+    if (e.target.id === "sf" || e.target.id === "st") updateDirectionsRoute();
   });
 
   /* ---------- 21. Button bindings ---------- */

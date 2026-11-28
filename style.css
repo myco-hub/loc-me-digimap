@@ -26,21 +26,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 #map { position: absolute; inset: 0; background: #e9e5dc; }
 .ui { position: absolute; z-index: 3; }
 
+.sbw {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 12px; right: 12px; width: auto;
+}
 .sb {
   display: flex; align-items: center; gap: 8px; height: 48px;
-  padding: 0 8px 0 12px; background: var(--card);
+  padding: 0 8px 0 16px; background: var(--card);
   border-radius: 28px; box-shadow: var(--shadow-1);
 }
-.sb .chip {
-  background: var(--nav); color: #fff; font-weight: 800; font-size: 11px;
-  letter-spacing: .04em; padding: 4px 9px; border-radius: 8px;
-  font-family: 'Bricolage Grotesque', 'Figtree', sans-serif; white-space: nowrap;
-  display: inline-flex; align-items: center; height: 24px;
-}
 .sb input {
-  flex: 1; min-width: 0; border: 0; background: none; margin: 0;
+  flex: 1; min-width: 0; width: auto; border: 0; background: none; margin: 0;
   padding: 0 4px; font-size: 16px; line-height: 48px; height: 48px;
-  color: var(--ink); outline: none;
+  border-radius: 0; color: var(--ink); outline: none;
 }
 .sb input::placeholder { color: var(--mut); }
 .bell {
@@ -173,6 +171,10 @@ input[type="search"], input[type="text"], select {
   border-radius: 10px; background: var(--bg); color: var(--ink);
   font: inherit; margin-bottom: 10px;
 }
+.sb input[type="search"] {
+  width: auto; padding: 0 4px; border: 0; border-radius: 0;
+  background: none; margin: 0;
+}
 label { display: block; font-size: 13px; font-weight: 700; color: var(--mut); margin-bottom: 4px; }
 .btn { padding: 11px 18px; background: var(--nav); color: #fff; border-radius: 99px; font-weight: 700; font-size: 14px; }
 .btn:hover { filter: brightness(1.05); }
@@ -209,24 +211,24 @@ ol, ul { padding-left: 20px; line-height: 1.55; margin: 6px 0; }
 
 .map-pin {
   position: relative; cursor: pointer; width: 34px; height: 34px;
-  display: grid; place-items: center;
-  background: #fff; border-radius: 50%;
-  box-shadow: 0 1px 4px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.15);
-  transition: transform .15s ease, box-shadow .15s ease;
+  display: grid; place-items: center; background: transparent;
 }
-.map-pin:hover { transform: scale(1.08); box-shadow: 0 2px 6px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.2); }
 .map-pin .body {
   width: 26px; height: 26px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   border: 0; transform: none;
+  box-shadow: 0 1px 4px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.15);
+  transition: transform .15s ease, box-shadow .15s ease;
 }
+.map-pin:hover .body { transform: scale(1.08); }
+.map-pin.selected .body { transform: scale(1.08); box-shadow: 0 0 0 3px #fbbc04, 0 2px 8px rgba(0,0,0,.35); }
 .map-pin .body svg { color: #fff; width: 15px; height: 15px; transform: none; }
 .map-pin.pin-church .body { background: #7c3aed; }
 .map-pin.pin-waterfall .body { background: #0891b2; }
-.map-pin.pin-nature .body { background: #16a34a; }
+.map-pin.pin-tree .body { background: #16a34a; }
 .map-pin.pin-office .body { background: #64748b; }
-.map-pin.pin-house .body { background: #2563eb; }
-.map-pin.pin-street .body { background: #475569; }
+.map-pin.pin-house .body { background: #ea580c; }
+.map-pin.pin-street .body { background: #64748b; }
 .map-pin.pin-spot .body { background: #e11d48; }
 .map-pin.pin-adventure .body { background: #dc2626; }
 .map-pin.pin-resort .body { background: #0d9488; }
@@ -239,7 +241,6 @@ ol, ul { padding-left: 20px; line-height: 1.55; margin: 6px 0; }
   box-shadow: 0 1px 3px rgba(0,0,0,.25); display: none;
 }
 .map-pin.show-label .label { display: block; }
-.map-pin.selected { transform: scale(1.12); box-shadow: 0 0 0 3px #fbbc04, 0 2px 8px rgba(0,0,0,.35); }
 .map-pin.selected .label { display: block; background: #fbbc04; color: #14230f; }
 .map-pin.dim { opacity: .28; pointer-events: none; }
 .map-pin .fav-dot {
@@ -291,7 +292,7 @@ ol, ul { padding-left: 20px; line-height: 1.55; margin: 6px 0; }
   }
   #nav button { flex: none; padding: 14px 0; border-radius: 0; }
   #nav button.on { color: var(--nav); background: var(--chip-on-bg); box-shadow: inset 4px 0 0 var(--nav); }
-  .sbw { left: 100px; right: auto; margin: 0; width: min(420px, calc(100% - 140px)); }
+  .sbw { top: 12px; left: 100px; right: auto; margin: 0; width: min(460px, calc(100% - 124px)); }
   #sheet {
     left: 88px; right: auto; top: 0; bottom: 0; margin: 0;
     width: 380px; max-width: none; max-height: none;
@@ -304,7 +305,6 @@ ol, ul { padding-left: 20px; line-height: 1.55; margin: 6px 0; }
   #toast { left: auto; right: 24px; transform: none; top: 76px; }
 }
 @media (max-width: 380px) {
-  .sb .chip { display: none; }
   .chips button { padding: 6px 12px; font-size: 13px; }
 }
 /* ---- Auto dark mode (follows the device) ---- */

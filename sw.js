@@ -1,5 +1,5 @@
 /* Service worker: caches the app, MapLibre and every map tile you view, so visited areas work offline */
-const C = "locme-v11";
+const C = "locme-v14";
 const CORE = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest",
   "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js",
   "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"];
@@ -15,9 +15,22 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || req.url.indexOf("router.project-osrm.org") > -1) return;
-  e.respondWith(caches.open(C).then(c => c.match(req).then(hit => {
-    const net = fetch(req).then(r => { if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone()); return r; })
-      .catch(() => hit || c.match("index.html"));
+  e.respondWith(caches.open(C).then(async c => {
+    const isNavigation = req.mode === "navigate";
+    if (isNavigation) {
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) await c.put(req, fresh.clone());
+        return fresh;
+      } catch {
+        return (await c.match(req)) || (await c.match("index.html"));
+      }
+    }
+    const hit = await c.match(req);
+    const net = fetch(req).then(r => {
+      if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone());
+      return r;
+    }).catch(() => hit);
     return hit || net;
-  })));
+  }));
 });
