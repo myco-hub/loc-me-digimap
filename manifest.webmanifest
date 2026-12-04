@@ -1,0 +1,11 @@
+{
+  "name": "Loc Me Digi-Map: San Vicente",
+  "short_name": "Digi-Map",
+  "description": "Location-based guide to San Vicente, Camarines Norte",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14532d",
+  "theme_color": "#14532d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

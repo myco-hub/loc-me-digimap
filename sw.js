@@ -1,0 +1,36 @@
+/* Service worker: caches the app, MapLibre and every map tile you view, so visited areas work offline */
+const C = "locme-v22";
+const CORE = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest",
+  "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js",
+  "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))));
+  self.skipWaiting();
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))));
+  self.clients.claim();
+});
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET" || req.url.indexOf("router.project-osrm.org") > -1) return;
+  e.respondWith(caches.open(C).then(async c => {
+    const isNavigation = req.mode === "navigate";
+    if (isNavigation) {
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) await c.put(req, fresh.clone());
+        return fresh;
+      } catch {
+        return (await c.match(req)) || (await c.match("index.html"));
+      }
+    }
+    const hit = await c.match(req);
+    const net = fetch(req).then(r => {
+      if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone());
+      return r;
+    }).catch(() => hit);
+    return hit || net;
+  }));
+});
