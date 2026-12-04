@@ -98,7 +98,7 @@
   const S = {
     tab:"map", me:{lat:0,lng:0}, hasMe:false,
     fav: ld("lm.fav",[]), vis: ld("lm.vis",[]), log: ld("lm.log",[]),
-    inside:{}, route:null, sel:null, f:"all",
+    inside:{}, route:null, sel:null, f:[],
     unread:0, watch:null, walk:null, from:"me", to:"mananap",
     acts:[], tt:null, warned:false,
     theme: ld("lm.theme","auto"), q:"",
@@ -245,10 +245,11 @@
   };
 
   function match(s) {
-    return S.f === "all" ||
-      (S.f === "fav" ? S.fav.includes(s.id)
-        : S.f === "Church" ? (s.t === "Church" || s.t === "Parish" || s.t === "Chapel")
-        : s.t === S.f);
+    return S.f.length === 0 || S.f.some(category =>
+      category === "Church"
+        ? (s.t === "Church" || s.t === "Parish" || s.t === "Chapel")
+        : s.t === category
+    );
   }
 
   function buildMarkers() {
@@ -698,18 +699,35 @@
   /* ---------- 22. Search & chips ---------- */
   const gs = $("#gs"), sres = $("#sres");
   const chips = $("#chips");
+  const filterToggle = $("#filterToggle");
   const filterOptions = chips.querySelectorAll("[data-f]");
   const applyFilters = $("#applyFilters"), cancelFilters = $("#cancelFilters");
-  let draftFilter = S.f;
+  let draftFilter = [...S.f];
+  const setFilterMenuOpen = open => {
+    chips.hidden = !open;
+    filterToggle.setAttribute("aria-expanded", String(open));
+    filterToggle.setAttribute("aria-label", open ? "Close map filters" : "Open map filters");
+  };
   const renderDraftFilter = () => {
     filterOptions.forEach(button => {
-      const active = button.getAttribute("data-f") === draftFilter;
+      const active = draftFilter.includes(button.getAttribute("data-f"));
       button.classList.toggle("on", active);
       button.setAttribute("aria-pressed", String(active));
     });
   };
+  renderDraftFilter();
+  filterToggle.classList.toggle("on", S.f.length > 0);
+
+  filterToggle.addEventListener("click", () => {
+    setFilterMenuOpen(chips.hidden);
+    sres.hidden = true;
+  });
 
   function sr() {
+    if (!chips.hidden) {
+      sres.hidden = true;
+      return;
+    }
     const q = gs.value.trim().toLowerCase();
     const l = SITES
       .filter(s => !q || (s.n + " " + s.b + " " + s.t).toLowerCase().includes(q))
@@ -749,9 +767,10 @@
     }
   });
   document.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    draftFilter = S.f;
+    if (e.key !== "Escape" || chips.hidden) return;
+    draftFilter = [...S.f];
     renderDraftFilter();
+    setFilterMenuOpen(false);
     sres.hidden = true;
   });
 
@@ -759,18 +778,21 @@
     const b = e.target.closest("[data-f]");
     if (!b) return;
     const selected = b.getAttribute("data-f");
-    draftFilter = selected === draftFilter && selected !== "all" ? "all" : selected;
+    draftFilter = draftFilter.includes(selected)
+      ? draftFilter.filter(category => category !== selected)
+      : [...draftFilter, selected];
     renderDraftFilter();
     sres.hidden = true;
   });
 
   applyFilters.addEventListener("click", () => {
-    S.f = draftFilter;
+    S.f = [...draftFilter];
+    filterToggle.classList.toggle("on", S.f.length > 0);
     refreshMarkers();
     sres.hidden = true;
   });
   cancelFilters.addEventListener("click", () => {
-    draftFilter = S.f;
+    draftFilter = [...S.f];
     renderDraftFilter();
     sres.hidden = true;
   });

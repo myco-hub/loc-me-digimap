@@ -1,5 +1,5 @@
 /* Service worker: caches the app, MapLibre and every map tile you view, so visited areas work offline */
-const C = "locme-v22";
+const C = "locme-v25";
 const CORE = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest",
   "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js",
   "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"];

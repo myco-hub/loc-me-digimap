@@ -35,6 +35,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding: 0 8px; background: var(--card);
   border-radius: 28px; box-shadow: var(--shadow-1);
 }
+.filter-toggle {
+  display: grid; place-items: center; width: 36px; height: 36px; flex: none;
+  border-radius: 50%; color: var(--mut);
+}
+.filter-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.filter-toggle:hover, .filter-toggle.on { background: var(--chip-on-bg); color: var(--chip-on-ink); }
+.filter-hint {
+  grid-column: 1 / -1; margin: 0; color: var(--mut); font-size: 12px;
+}
 .sb input {
   flex: 1; min-width: 0; width: auto; border: 0; background: none; margin: 0;
   padding: 0 4px; font-size: 16px; line-height: 48px; height: 48px;
@@ -52,10 +61,28 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
   display: grid; place-items: center;
 }
+.legend {
+  display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;
+  width: min(460px, 100%); margin-top: 6px; padding: 8px 10px;
+  background: var(--card); border-radius: 12px; box-shadow: var(--shadow-2);
+  font-size: 11px; font-weight: 600; color: var(--ink);
+}
+.legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend i {
+  display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+}
+.legend-church { background: #7c3aed; }
+.legend-adventure { background: #dc2626; }
+.legend-falls { background: #0891b2; }
+.legend-nature { background: #16a34a; }
+.legend-resort { background: #0d9488; }
+.legend-barangay { background: #ea580c; }
+.legend-office { background: #64748b; }
 .chips {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  width: min(460px, 100%); margin-top: 8px; padding: 10px;
-  background: var(--card); border-radius: 16px;
+  position: absolute; top: calc(100% + 8px); left: 0; width: min(360px, 100%);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  padding: 12px; background: var(--card); border-radius: 16px;
   box-shadow: var(--shadow-1);
 }
 .chips button {
@@ -69,13 +96,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-color: var(--chip-on-ink);
 }
 .filter-actions {
-  display: flex; justify-content: flex-end; gap: 8px; margin-left: auto;
+  grid-column: 1 / -1; display: flex; justify-content: flex-end;
+  gap: 8px; margin-top: 4px;
 }
 .chips .filter-actions button { min-height: 38px; }
 .chips .filter-actions #applyFilters {
   background: var(--nav); color: #fff; border-color: var(--nav);
 }
 .chips .filter-actions #applyFilters:hover { filter: brightness(1.08); }
+#chips[hidden] { display: none; }
 #sres {
   width: min(460px, 100%); margin-top: 6px; background: var(--card); border-radius: 12px;
   box-shadow: var(--shadow-2); max-height: 50vh; overflow: auto;

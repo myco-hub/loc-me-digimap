@@ -20,10 +20,23 @@
 
   <div class="ui sbw">
     <div class="sb">
+      <button class="filter-toggle" id="filterToggle" aria-label="Open map filters" aria-controls="chips" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </button>
       <input id="gs" type="search" placeholder="Search San Vicente attractions" autocomplete="off" aria-label="Search places">
       <button class="bell" id="bell" aria-label="Open alerts">🔔<i id="badge" hidden>0</i></button>
     </div>
-    <div class="chips" id="chips" aria-label="Filter map places">
+    <div class="legend" aria-label="Map marker color legend">
+      <span><i class="legend-church"></i>Church</span>
+      <span><i class="legend-adventure"></i>Adventure</span>
+      <span><i class="legend-falls"></i>Falls</span>
+      <span><i class="legend-nature"></i>Nature</span>
+      <span><i class="legend-resort"></i>Resort</span>
+      <span><i class="legend-barangay"></i>Barangay</span>
+      <span><i class="legend-office"></i>Office</span>
+    </div>
+    <div class="chips" id="chips" aria-label="Filter map places" hidden>
+      <p class="filter-hint">Select one or more categories</p>
       <button data-f="Church" aria-pressed="false">Churches</button>
       <button data-f="Nature" aria-pressed="false">Nature</button>
       <button data-f="Resort" aria-pressed="false">Resorts</button>
