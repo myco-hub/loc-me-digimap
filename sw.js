@@ -1,6 +1,15 @@
 /* Service worker: caches the app, MapLibre and every map tile you view, so visited areas work offline */
-const C = "locme-v14";
+const C = "locme-v39";
 const CORE = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest",
+  "assets/mananap-river-resort.jpg", "assets/anahaw-resort.jpg",
+  "assets/bh-private-resort.jpg", "assets/el-tugawe.jpg",
+  "assets/iglesia-ni-cristo-san-vicente.png",
+  "assets/st-vincent-ferrer-parish.png", "assets/lds-local-chapel-san-vicente.png",
+  "assets/category-churches.svg", "assets/category-resorts.svg",
+  "assets/category-tourist-spots.svg", "assets/category-barangays.svg",
+  "assets/category-government-offices.svg", "assets/category-markets-shops.svg",
+  "assets/category-food-restaurants.svg", "assets/category-health-facilities.svg",
+  "assets/category-schools.svg", "assets/category-transportation.svg",
   "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js",
   "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"];
 
