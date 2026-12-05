@@ -1,8 +1,8 @@
 /* Service worker: caches the app, MapLibre and every map tile you view, so visited areas work offline */
-const C = "locme-v38";
+const C = "locme-v39";
 const CORE = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest",
-  "assets/mananap-river-resort.png", "assets/anahaw-resort.png",
-  "assets/lipa-resort.png", "assets/bh-private-resort.png",
+  "assets/mananap-river-resort.jpg", "assets/anahaw-resort.jpg",
+  "assets/bh-private-resort.jpg", "assets/el-tugawe.jpg",
   "assets/iglesia-ni-cristo-san-vicente.png",
   "assets/st-vincent-ferrer-parish.png", "assets/lds-local-chapel-san-vicente.png",
   "assets/category-churches.svg", "assets/category-resorts.svg",

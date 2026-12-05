@@ -37,16 +37,13 @@
     /* ---- Resorts with user-provided Google Maps pins ---- */
     { id:"mananap-river-resort", n:"Mananap River Resort", t:"Resort", b:"Not verified", r:null,
       d:"Riverside recreation and swimming. Good for family outings.",
-      image:"assets/mananap-river-resort.png", source:"User-provided Google Maps pin", tour:[] },
+      image:"assets/mananap-river-resort.jpg", source:"User-provided photo and Google Maps pin", tour:[] },
     { id:"anahaw-resort", n:"Anahaw Resort", t:"Resort", b:"Not verified", r:null,
       d:"Listed among the municipality's river resorts.",
-      image:"assets/anahaw-resort.png", source:"User-provided Google Maps pin", tour:[] },
-    { id:"lipa-resort", n:"Lipa Resort", t:"Resort", b:"Not verified", r:null,
-      d:"Another river resort recorded in the municipal development plan.",
-      image:"assets/lipa-resort.png", source:"User-provided Google Maps pin", tour:[] },
+      image:"assets/anahaw-resort.jpg", source:"User-provided photo and Google Maps pin", tour:[] },
     { id:"bh-private-resort", n:"BH Private Resort", t:"Resort", b:"Not verified", r:null,
       d:"Located in San Vicente. Private resort for group and family outings.",
-      image:"assets/bh-private-resort.png", source:"User-provided Google Maps pin", tour:[] },
+      image:"assets/bh-private-resort.jpg", source:"User-provided photo and Google Maps pin", tour:[] },
 
     /* ---- Verified civic / religious sites ---- */
     { id:"parish", n:"St. Vincent Ferrer Parish", t:"Church", b:"Poblacion District II", node:"a", r:250,
@@ -77,7 +74,8 @@
   const LOCATION_PLACEHOLDERS = [
     { id:"tugawe", n:"El Tugawe De Mananap Resort", t:"Resort", category:"Resorts",
       b:"Iraya Sur", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
-      d:"A resort in Barangay Iraya Sur that has passed the Municipal Tourism Office's site assessment. Exact coordinates are still needed before adding a map pin." },
+      d:"A resort in Barangay Iraya Sur that has passed the Municipal Tourism Office's site assessment. Exact coordinates are still needed before adding a map pin.",
+      image:"assets/el-tugawe.jpg", source:"User-provided photo" },
     { id:"iglesia-ni-cristo-silangan", n:"Iglesia Ni Cristo – San Vicente", t:"Church", category:"Churches",
       b:"Poblacion District I (Silangan)", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
       d:"At P. Cababan Street, Barangay Silangan, San Vicente, Camarines Norte. Exact coordinates are still needed before adding a map pin.",
@@ -109,7 +107,6 @@
     "public-market": [14.1041188, 122.8714025],
     "mananap-river-resort": [14.0663125, 122.8573125],
     "anahaw-resort": [14.0704375, 122.8690625],
-    "lipa-resort": [14.1077809, 122.8936894],
     "bh-private-resort": [14.1042057, 122.883621],
   };
   SITES.forEach(s => {
@@ -160,6 +157,10 @@
     acts:[], tt:null, warned:false, mapQ:"",
     theme: ld("lm.theme","auto"), q:"",
   };
+  if (S.fav.includes("lipa-resort")) {
+    S.fav = S.fav.filter(id => id !== "lipa-resort");
+    sv("lm.fav", S.fav);
+  }
 
   const sheet = $("#sheet");
   let map, meMarker;
