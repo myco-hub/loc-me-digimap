@@ -20,41 +20,54 @@
 
   <div class="ui sbw">
     <div class="sb">
+      <button class="filter-toggle" id="filterToggle" aria-label="Open map filters" aria-controls="chips" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+      </button>
       <input id="gs" type="search" placeholder="Search San Vicente attractions" autocomplete="off" aria-label="Search places">
       <button class="bell" id="bell" aria-label="Open alerts">🔔<i id="badge" hidden>0</i></button>
     </div>
+    <div class="legend" aria-label="Map marker color legend">
+      <span><i class="legend-church"></i>Churches</span>
+      <span><i class="legend-resort"></i>Resorts</span>
+      <span><i class="legend-tourist"></i>Tourist Spots</span>
+      <span><i class="legend-barangay"></i>Barangays</span>
+      <span><i class="legend-government"></i>Government Offices</span>
+      <span><i class="legend-market"></i>Markets &amp; Shops</span>
+      <span><i class="legend-food"></i>Food &amp; Restaurants</span>
+      <span><i class="legend-health"></i>Health Facilities</span>
+      <span><i class="legend-school"></i>Schools</span>
+      <span><i class="legend-transport"></i>Transportation</span>
+    </div>
+    <div id="locationCount" class="location-count" aria-live="polite"></div>
+    <div id="locationEmpty" class="location-empty" role="status" hidden></div>
+    <div class="chips" id="chips" aria-label="Filter map places" hidden>
+      <p class="filter-hint">Select one or more categories</p>
+      <button data-f="Churches" aria-pressed="false">Churches</button>
+      <button data-f="Resorts" aria-pressed="false">Resorts</button>
+      <button data-f="Tourist Spots" aria-pressed="false">Tourist Spots</button>
+      <button data-f="Barangays" aria-pressed="false">Barangays</button>
+      <button data-f="Government Offices" aria-pressed="false">Government Offices</button>
+      <button data-f="Markets &amp; Shops" aria-pressed="false">Markets &amp; Shops</button>
+      <button data-f="Food &amp; Restaurants" aria-pressed="false">Food &amp; Restaurants</button>
+      <button data-f="Health Facilities" aria-pressed="false">Health Facilities</button>
+      <button data-f="Schools" aria-pressed="false">Schools</button>
+      <button data-f="Transportation" aria-pressed="false">Transportation</button>
+      <div class="filter-actions">
+        <button type="button" id="clearFilters">Clear</button>
+        <button type="button" id="cancelFilters">Cancel</button>
+        <button type="button" id="applyFilters">Apply Filters</button>
+      </div>
+    </div>
     <div id="sres" hidden></div>
-    <div class="legend">
-      <span><i style="background:#7c3aed"></i>Church</span>
-      <span><i style="background:#dc2626"></i>Adventure</span>
-      <span><i style="background:#0891b2"></i>Falls</span>
-      <span><i style="background:#16a34a"></i>Nature</span>
-      <span><i style="background:#0d9488"></i>Resort</span>
-      <span><i style="background:#ea580c"></i>Barangay</span>
-      <span><i style="background:#64748b"></i>Office</span>
-    </div>
-    <div class="chips" id="chips">
-      <button data-f="all" class="on">All</button>
-      <button data-f="Church">Churches</button>
-      <button data-f="Adventure">Adventure</button>
-      <button data-f="Nature">Nature</button>
-      <button data-f="Resort">Resorts</button>
-      <button data-f="Barangay">Barangays</button>
-      <button data-f="fav">Saved</button>
-      <button id="bPick">Get coordinates</button>
-      <button id="bMove">Move me</button>
-      <button id="bDemo">Canyoneering Demo</button>
-      <button id="bTour">Full Tour</button>
-    </div>
   </div>
 
   <div class="ui chipinfo"><div id="rchip"></div></div>
 
   <div class="ui ctl">
-    <button class="sq" id="bIn" aria-label="Zoom in">+</button>
-    <button class="sq" id="bOut" aria-label="Zoom out">−</button>
-    <button class="sq" id="bTheme" aria-label="Change theme">◐</button>
-    <button class="sq" id="bGps" aria-label="Use my GPS location">◎</button>
+    <button class="sq" id="bIn" aria-label="Zoom in" data-tooltip="Zoom in">+</button>
+    <button class="sq" id="bOut" aria-label="Zoom out" data-tooltip="Zoom out">−</button>
+    <button class="sq" id="bTheme" aria-label="Change theme" data-tooltip="Theme: auto">◐</button>
+    <button class="sq" id="bGps" aria-label="Use my GPS location" data-tooltip="Use GPS location">◎</button>
   </div>
 
   <div class="ui" id="sheet" hidden></div>
