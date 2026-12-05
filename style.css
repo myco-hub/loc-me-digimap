@@ -75,13 +75,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .legend-church { background: #7c3aed; }
 .legend-resort { background: #0d9488; }
 .legend-tourist { background: #16a34a; }
-.legend-barangay { background: #ea580c; }
-.legend-government { background: #64748b; }
 .legend-market { background: #ca8a04; }
-.legend-food { background: #e11d48; }
 .legend-health { background: #db2777; }
-.legend-school { background: #2563eb; }
 .legend-transport { background: #0284c7; }
+.legend-information { background: #64748b; }
 .location-count {
   margin: 5px 4px 0; color: var(--mut); font-size: 12px; font-weight: 700;
 }

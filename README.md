@@ -7,7 +7,7 @@ IS107 Final Project: Website Conversion (Android to Web).
 - OSRM routing on real roads (straight line when offline)
 - **Emerging technology: Geofencing and Location-Based Services**: Geolocation API, circular zones around every place, Notification and Vibration APIs, rule-based local recommendations
 - Built-in location catalog in `app.js`; localStorage for favorites, visited places and alert history
-- Multi-select map filters and combined search across the 10 place categories
+- Multi-select map filters and combined search across the 7 categories shown in the map legend
 - Service worker and Web App Manifest (installable, works offline for visited areas)
 
 ## Run locally

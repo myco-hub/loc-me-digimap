@@ -24,14 +24,17 @@
     /* ---- Verified natural attractions ---- */
     { id:"mananap", n:"Mananap Falls", t:"Nature", b:"San Jose", node:"fall", r:300,
       d:"A 60-ft waterfall in forest and mountains, reached by a trail past Barangay Fabrica/San Jose. Main natural attraction of San Vicente.",
+      image:"assets/mananap-falls.jpg", source:"User-provided photo",
       tour:["Ask the Municipal Hall for permission and a guide","Ride a tricycle to the trailhead",
              "Hike the trail (1.5–2 hours)","Swim only where your guide says it's safe"] },
     { id:"canyoneering", n:"Mananap Canyoneering Eco Adventure", t:"Adventure", b:"San Vicente", node:"tr", r:400,
       d:"The flagship adventure of San Vicente, promoted by the LGU. River trekking, cliff jumping, and canyon exploration through crystal-clear waters. Book with the Municipal Tourism Office.",
+      image:"assets/mananap-canyoneering-eco-adventure.jpg", source:"User-provided photo",
       tour:["Book with the San Vicente Tourism Office","Bring dry bags and sturdy shoes",
              "Follow your guide through the canyon","Expect 3–4 hours of trekking"] },
     { id:"bio", n:"Abasig-Matogdon Mananap Natural Biotic Area", t:"Nature", b:"Mountain area", node:"bio", r:800,
       d:"A protected area of ~5,420 hectares shared by San Lorenzo Ruiz, San Vicente and Labo (declared 2000). Home to diverse flora and fauna.",
+      image:"assets/abasig-matogdon-mananap-biotic-area.jpg", source:"User-provided photo",
       tour:["Ask the Municipal Hall about access","Stay on marked trails","Do not collect plants or wildlife"] },
 
     /* ---- Resorts with user-provided Google Maps pins ---- */
@@ -55,10 +58,27 @@
       tour:["Take San Vicente Road east","Turn at the Man-Ogob access road","Visit the chapel grounds"] },
     { id:"hall", n:"Municipal Hall and Tourism Office", t:"Office", b:"Poblacion", node:"h", r:200,
       d:"Ask here for permission and a trail guide before visiting Mananap Falls or the canyoneering area.",
+      image:"assets/municipal-hall-san-vicente.jpg", source:"User-provided photo",
       tour:["Ask for the Municipal Tourism Officer","Request a guide for Mananap Falls"] },
     { id:"public-market", n:"San Vicente Public Market", t:"Market", b:"Poblacion", node:"a", r:150,
       d:"Public market on P. Moreno Street in San Vicente, Camarines Norte.",
+      image:"assets/san-vicente-public-market.jpg", source:"User-provided photo",
       tour:["Ask local vendors about market days and opening hours"] },
+    { id:"jeepney-terminal", n:"Jeepney Terminal", t:"Transportation", category:"Transportation", b:"San Vicente", r:200,
+      d:"Jeepney terminal at 4V3C+6F3, San Vicente, Camarines Norte.",
+      source:"User-provided Google Maps screenshot and coordinates", tour:[] },
+    { id:"police-station", n:"San Vicente Municipal Police Station", t:"Office", b:"San Vicente", r:200,
+      d:"Municipal police station in San Vicente, Camarines Norte.",
+      image:"assets/san-vicente-municipal-police-station.png",
+      source:"User-provided photo and coordinates", category:"Health & Emergency", tour:[] },
+    { id:"fire-station", n:"San Vicente Fire Station", t:"Office", b:"San Vicente", r:200,
+      d:"Fire station in San Vicente, Camarines Norte.",
+      source:"User-provided coordinates",
+      category:"Health & Emergency", tour:[] },
+    { id:"municipal-health-office", n:"San Vicente Municipal Health Office", t:"Office", b:"San Vicente", r:200,
+      d:"Municipal health office in San Vicente, Camarines Norte.",
+      image:"assets/san-vicente-municipal-health-office.png", source:"User-provided photo and coordinates",
+      category:"Health & Emergency", tour:[] },
 
     /* ---- All 9 barangays ---- */
     brgy("p1","Poblacion District I (Silangan)","p1",200,"Barangay 1, east side of town center."),
@@ -72,39 +92,54 @@
     brgy("sj","San Jose","sj",500,"Barangay formerly called Iraya Norte. Access point to Mananap Falls."),
   ];
   const LOCATION_PLACEHOLDERS = [
-    { id:"tugawe", n:"El Tugawe De Mananap Resort", t:"Resort", category:"Resorts",
+    { id:"tugawe", n:"El Tugawe De Mananap Resort", t:"Resort", category:"Resorts & Accommodation",
       b:"Iraya Sur", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
       d:"A resort in Barangay Iraya Sur that has passed the Municipal Tourism Office's site assessment. Exact coordinates are still needed before adding a map pin.",
       image:"assets/el-tugawe.jpg", source:"User-provided photo" },
-    { id:"iglesia-ni-cristo-silangan", n:"Iglesia Ni Cristo – San Vicente", t:"Church", category:"Churches",
+    { id:"iglesia-ni-cristo-silangan", n:"Iglesia Ni Cristo – San Vicente", t:"Church", category:"Churches & Heritage",
       b:"Poblacion District I (Silangan)", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
       d:"At P. Cababan Street, Barangay Silangan, San Vicente, Camarines Norte. Exact coordinates are still needed before adding a map pin.",
       image:"assets/iglesia-ni-cristo-san-vicente.png", source:"User-provided photo and location details" },
-    { id:"lds-local-chapel-san-vicente", n:"Local Denominational Chapel (The Church of Jesus Christ of Latter-day Saints)", t:"Church", category:"Churches",
+    { id:"lds-local-chapel-san-vicente", n:"Local Denominational Chapel (The Church of Jesus Christ of Latter-day Saints)", t:"Church", category:"Churches & Heritage",
       b:"Not verified", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
       d:"Located in San Vicente, Camarines Norte. Exact barangay and coordinates are still unverified.",
       image:"assets/lds-local-chapel-san-vicente.png", source:"User-provided photo and location details" },
-    { id:"nuestra-senora-de-dolorosa-chapel", n:"Nuestra Señora de Dolorosa Chapel", t:"Church", category:"Churches",
+    { id:"nuestra-senora-de-dolorosa-chapel", n:"Nuestra Señora de Dolorosa Chapel", t:"Church", category:"Churches & Heritage",
       b:"Not verified", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
       d:"Located in San Vicente, Camarines Norte. Exact barangay and coordinates are still unverified.",
       source:"User-provided location details" },
   ];
   const CATEGORIES = [
-    "Churches", "Resorts", "Tourist Spots", "Barangays", "Government Offices",
-    "Markets & Shops", "Food & Restaurants", "Health Facilities", "Schools", "Transportation",
+    "Churches & Heritage", "Resorts & Accommodation", "Tourist Attractions",
+    "Market", "Transportation",
+    "Health & Emergency", "Tourist Information",
   ];
   const categoryFor = s => {
-    if (s.t === "Church" || s.t === "Parish" || s.t === "Chapel") return "Churches";
-    if (s.t === "Resort") return "Resorts";
-    if (s.t === "Barangay") return "Barangays";
-    if (s.t === "Office") return "Government Offices";
-    if (s.t === "Market") return "Markets & Shops";
-    if (s.t === "Nature" || s.t === "Adventure") return "Tourist Spots";
-    return s.category || "";
+    if (s.t === "Church" || s.t === "Parish" || s.t === "Chapel") return "Churches & Heritage";
+    if (s.t === "Resort") return "Resorts & Accommodation";
+    if (s.category === "Health & Emergency") return s.category;
+    if (s.t === "Barangay" || s.t === "Office") return "Tourist Information";
+    if (s.t === "Market") return "Market";
+    if (s.t === "Nature" || s.t === "Adventure") return "Tourist Attractions";
+    const aliases = {
+      Churches:"Churches & Heritage",
+      Resorts:"Resorts & Accommodation",
+      "Tourist Spots":"Tourist Attractions",
+      Barangays:"Tourist Information",
+      "Government Offices":"Tourist Information",
+      "Markets & Shops":"Market",
+      "Markets & Local Shops":"Market",
+      "Health Facilities":"Health & Emergency",
+    };
+    return aliases[s.category] || s.category || "";
   };
   /* Exact coordinates from user-provided Google Maps pins override estimates. */
   const REAL = {
     "public-market": [14.1041188, 122.8714025],
+    "jeepney-terminal": [14.102657479326368, 122.8739751912564],
+    "police-station": [14.10366397473824, 122.87284598644742],
+    "fire-station": [14.10207278854902, 122.87207644384539],
+    "municipal-health-office": [14.105709237227414, 122.87554507906037],
     "mananap-river-resort": [14.0663125, 122.8573125],
     "anahaw-resort": [14.0704375, 122.8690625],
     "bh-private-resort": [14.1042057, 122.883621],
@@ -296,25 +331,23 @@
   };
 
   const cat = s => {
-    if (s.category === "Churches") return "church";
-    if (s.category === "Barangays") return "house";
-    if (s.category === "Resorts") return "resort";
-    if (s.category === "Government Offices") return "building";
-    if (s.category === "Markets & Shops") return "market";
-    if (s.category === "Food & Restaurants") return "food";
-    if (s.category === "Health Facilities") return "health";
-    if (s.category === "Schools") return "school";
+    if (s.category === "Churches & Heritage") return "church";
+    if (s.t === "Barangay") return "house";
+    if (s.category === "Resorts & Accommodation") return "resort";
+    if (s.category === "Health & Emergency") return "health";
+    if (s.t === "Office") return "building";
+    if (s.category === "Market") return "market";
     if (s.category === "Transportation") return "transport";
     if (s.id === "mananap") return "waterfall";
     if (s.t === "Adventure") return "adventure";
-    if (s.category === "Tourist Spots") return "tree";
+    if (s.category === "Tourist Attractions") return "tree";
     return "spot";
   };
   const CATEGORY_CLASS = {
-    "Churches":"church", "Resorts":"resort", "Tourist Spots":"tourist",
-    "Barangays":"barangay", "Government Offices":"government",
-    "Markets & Shops":"market", "Food & Restaurants":"food",
-    "Health Facilities":"health", "Schools":"school", "Transportation":"transport",
+    "Churches & Heritage":"church", "Resorts & Accommodation":"resort",
+    "Tourist Attractions":"tourist", "Tourist Information":"government",
+    "Market":"market",
+    "Health & Emergency":"health", "Transportation":"transport",
   };
   const categoryClass = s => CATEGORY_CLASS[s.category] || "tourist";
 
@@ -621,15 +654,12 @@
   const isMappedLocation = s => SITES.includes(s) &&
     Number.isFinite(s.lat) && Number.isFinite(s.lng);
   const CATEGORY_ILLUSTRATIONS = {
-    "Churches":"assets/category-churches.svg",
-    "Resorts":"assets/category-resorts.svg",
-    "Tourist Spots":"assets/category-tourist-spots.svg",
-    "Barangays":"assets/category-barangays.svg",
-    "Government Offices":"assets/category-government-offices.svg",
-    "Markets & Shops":"assets/category-markets-shops.svg",
-    "Food & Restaurants":"assets/category-food-restaurants.svg",
-    "Health Facilities":"assets/category-health-facilities.svg",
-    "Schools":"assets/category-schools.svg",
+    "Churches & Heritage":"assets/category-churches.svg",
+    "Resorts & Accommodation":"assets/category-resorts.svg",
+    "Tourist Attractions":"assets/category-tourist-spots.svg",
+    "Tourist Information":"assets/category-government-offices.svg",
+    "Market":"assets/category-markets-shops.svg",
+    "Health & Emergency":"assets/category-health-facilities.svg",
     "Transportation":"assets/category-transportation.svg",
   };
 
@@ -652,23 +682,22 @@
   }
 
   const EXPLORE_SECTIONS = [
-    { title:"Popular Tourist Spots", ids:["mananap"] },
-    { title:"Recommended Resorts", categories:["Resorts"] },
-    { title:"Churches and Religious Places", categories:["Churches"] },
-    { title:"Food and Restaurants", categories:["Food & Restaurants"] },
-    { title:"Government and Public Services", categories:["Government Offices"] },
-    { title:"Hidden Gems of San Vicente", ids:["bio"] },
-    { title:"Barangays and Local Places", categories:["Barangays", "Markets & Shops"] },
+    { title:"Churches & Heritage", categories:["Churches & Heritage"] },
+    { title:"Resorts & Accommodation", categories:["Resorts & Accommodation"] },
+    { title:"Tourist Attractions", categories:["Tourist Attractions"] },
+    { title:"Market", categories:["Market"] },
+    { title:"Transportation", categories:["Transportation"] },
+    { title:"Health & Emergency", categories:["Health & Emergency"] },
+    { title:"Tourist Information", categories:["Tourist Information"] },
   ];
 
   function exploreContent() {
     const q = S.q.trim();
     const sections = EXPLORE_SECTIONS.map(section => {
-      const entries = SITES.filter(s => s.id !== "canyoneering" &&
-        (section.ids ? section.ids.includes(s.id) : section.categories.includes(s.category)) &&
+      const entries = SITES.filter(s => section.categories.includes(s.category) &&
         locationMatchesSearch(s, q))
         .concat(LOCATION_PLACEHOLDERS.filter(s =>
-          (section.ids ? section.ids.includes(s.id) : section.categories.includes(s.category)) &&
+          section.categories.includes(s.category) &&
           locationMatchesSearch(s, q)))
         .sort((a, b) => {
           const distanceA = isMappedLocation(a) ? hav(S.me, a) : Infinity;

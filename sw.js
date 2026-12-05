@@ -1,8 +1,14 @@
 /* Service worker: caches the app, MapLibre and every map tile you view, so visited areas work offline */
-const C = "locme-v39";
+const C = "locme-v46";
 const CORE = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest",
   "assets/mananap-river-resort.jpg", "assets/anahaw-resort.jpg",
   "assets/bh-private-resort.jpg", "assets/el-tugawe.jpg",
+  "assets/mananap-falls.jpg", "assets/municipal-hall-san-vicente.jpg",
+  "assets/abasig-matogdon-mananap-biotic-area.jpg",
+  "assets/mananap-canyoneering-eco-adventure.jpg",
+  "assets/san-vicente-public-market.jpg",
+  "assets/san-vicente-municipal-police-station.png",
+  "assets/san-vicente-municipal-health-office.png",
   "assets/iglesia-ni-cristo-san-vicente.png",
   "assets/st-vincent-ferrer-parish.png", "assets/lds-local-chapel-san-vicente.png",
   "assets/category-churches.svg", "assets/category-resorts.svg",
