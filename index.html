@@ -27,21 +27,33 @@
       <button class="bell" id="bell" aria-label="Open alerts">🔔<i id="badge" hidden>0</i></button>
     </div>
     <div class="legend" aria-label="Map marker color legend">
-      <span><i class="legend-church"></i>Church</span>
-      <span><i class="legend-adventure"></i>Adventure</span>
-      <span><i class="legend-falls"></i>Falls</span>
-      <span><i class="legend-nature"></i>Nature</span>
-      <span><i class="legend-resort"></i>Resort</span>
-      <span><i class="legend-barangay"></i>Barangay</span>
-      <span><i class="legend-office"></i>Office</span>
+      <span><i class="legend-church"></i>Churches</span>
+      <span><i class="legend-resort"></i>Resorts</span>
+      <span><i class="legend-tourist"></i>Tourist Spots</span>
+      <span><i class="legend-barangay"></i>Barangays</span>
+      <span><i class="legend-government"></i>Government Offices</span>
+      <span><i class="legend-market"></i>Markets &amp; Shops</span>
+      <span><i class="legend-food"></i>Food &amp; Restaurants</span>
+      <span><i class="legend-health"></i>Health Facilities</span>
+      <span><i class="legend-school"></i>Schools</span>
+      <span><i class="legend-transport"></i>Transportation</span>
     </div>
+    <div id="locationCount" class="location-count" aria-live="polite"></div>
+    <div id="locationEmpty" class="location-empty" role="status" hidden></div>
     <div class="chips" id="chips" aria-label="Filter map places" hidden>
       <p class="filter-hint">Select one or more categories</p>
-      <button data-f="Church" aria-pressed="false">Churches</button>
-      <button data-f="Nature" aria-pressed="false">Nature</button>
-      <button data-f="Resort" aria-pressed="false">Resorts</button>
-      <button data-f="Barangay" aria-pressed="false">Barangays</button>
+      <button data-f="Churches" aria-pressed="false">Churches</button>
+      <button data-f="Resorts" aria-pressed="false">Resorts</button>
+      <button data-f="Tourist Spots" aria-pressed="false">Tourist Spots</button>
+      <button data-f="Barangays" aria-pressed="false">Barangays</button>
+      <button data-f="Government Offices" aria-pressed="false">Government Offices</button>
+      <button data-f="Markets &amp; Shops" aria-pressed="false">Markets &amp; Shops</button>
+      <button data-f="Food &amp; Restaurants" aria-pressed="false">Food &amp; Restaurants</button>
+      <button data-f="Health Facilities" aria-pressed="false">Health Facilities</button>
+      <button data-f="Schools" aria-pressed="false">Schools</button>
+      <button data-f="Transportation" aria-pressed="false">Transportation</button>
       <div class="filter-actions">
+        <button type="button" id="clearFilters">Clear</button>
         <button type="button" id="cancelFilters">Cancel</button>
         <button type="button" id="applyFilters">Apply Filters</button>
       </div>

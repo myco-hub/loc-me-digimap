@@ -34,22 +34,34 @@
       d:"A protected area of ~5,420 hectares shared by San Lorenzo Ruiz, San Vicente and Labo (declared 2000). Home to diverse flora and fauna.",
       tour:["Ask the Municipal Hall about access","Stay on marked trails","Do not collect plants or wildlife"] },
 
-    /* ---- Verified resort ---- */
-    { id:"tugawe", n:"El Tugawe De Mananap Resort", t:"Resort", b:"Iraya Sur", node:"irs", r:300,
-      d:"A resort in Brgy. Iraya Sur that has passed the Municipal Tourism Office's site assessment. A good base for exploring the Mananap area.",
-      tour:["Ask the Tourism Office for contact details","Check-in and enjoy the riverside setting",
-             "Arrange a canyoneering trip from here"] },
+    /* ---- Resorts with user-provided Google Maps pins ---- */
+    { id:"mananap-river-resort", n:"Mananap River Resort", t:"Resort", b:"Not verified", r:null,
+      d:"Riverside recreation and swimming. Good for family outings.",
+      image:"assets/mananap-river-resort.png", source:"User-provided Google Maps pin", tour:[] },
+    { id:"anahaw-resort", n:"Anahaw Resort", t:"Resort", b:"Not verified", r:null,
+      d:"Listed among the municipality's river resorts.",
+      image:"assets/anahaw-resort.png", source:"User-provided Google Maps pin", tour:[] },
+    { id:"lipa-resort", n:"Lipa Resort", t:"Resort", b:"Not verified", r:null,
+      d:"Another river resort recorded in the municipal development plan.",
+      image:"assets/lipa-resort.png", source:"User-provided Google Maps pin", tour:[] },
+    { id:"bh-private-resort", n:"BH Private Resort", t:"Resort", b:"Not verified", r:null,
+      d:"Located in San Vicente. Private resort for group and family outings.",
+      image:"assets/bh-private-resort.png", source:"User-provided Google Maps pin", tour:[] },
 
     /* ---- Verified civic / religious sites ---- */
-    { id:"parish", n:"St. Vincent Ferrer Parish", t:"Church", b:"Poblacion", node:"a", r:250,
-      d:"The parish church of San Vicente, named after Saint Vincent Ferrer. The town fiesta is held around his feast day.",
+    { id:"parish", n:"St. Vincent Ferrer Parish", t:"Church", b:"Poblacion District II", node:"a", r:250,
+      d:"Parish church in Poblacion District II, San Vicente, Camarines Norte, named after Saint Vincent Ferrer. The town fiesta is held around his feast day.",
+      image:"assets/st-vincent-ferrer-parish.png",
       tour:["Start at the main entrance","Look at the façade and bell tower","Walk the plaza for the best view"] },
     { id:"manogob", n:"Man-Ogob Chapel Area", t:"Church", b:"Man-Ogob", node:"e", r:200,
-      d:"Chapel area east of the poblacion, reached from San Vicente Road.",
+      d:"Chapel area in Barangay Man-Ogob, San Vicente, Camarines Norte. Its current map position is approximate.",
       tour:["Take San Vicente Road east","Turn at the Man-Ogob access road","Visit the chapel grounds"] },
     { id:"hall", n:"Municipal Hall and Tourism Office", t:"Office", b:"Poblacion", node:"h", r:200,
       d:"Ask here for permission and a trail guide before visiting Mananap Falls or the canyoneering area.",
       tour:["Ask for the Municipal Tourism Officer","Request a guide for Mananap Falls"] },
+    { id:"public-market", n:"San Vicente Public Market", t:"Market", b:"Poblacion", node:"a", r:150,
+      d:"Public market on P. Moreno Street in San Vicente, Camarines Norte.",
+      tour:["Ask local vendors about market days and opening hours"] },
 
     /* ---- All 9 barangays ---- */
     brgy("p1","Poblacion District I (Silangan)","p1",200,"Barangay 1, east side of town center."),
@@ -62,13 +74,58 @@
     brgy("manb","Man-Ogob","d",500,"Barangay east of the poblacion."),
     brgy("sj","San Jose","sj",500,"Barangay formerly called Iraya Norte. Access point to Mananap Falls."),
   ];
-  /* Exact GPS points override the estimates below when available. */
-  const REAL = {};
+  const LOCATION_PLACEHOLDERS = [
+    { id:"tugawe", n:"El Tugawe De Mananap Resort", t:"Resort", category:"Resorts",
+      b:"Iraya Sur", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
+      d:"A resort in Barangay Iraya Sur that has passed the Municipal Tourism Office's site assessment. Exact coordinates are still needed before adding a map pin." },
+    { id:"iglesia-ni-cristo-silangan", n:"Iglesia Ni Cristo – San Vicente", t:"Church", category:"Churches",
+      b:"Poblacion District I (Silangan)", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
+      d:"At P. Cababan Street, Barangay Silangan, San Vicente, Camarines Norte. Exact coordinates are still needed before adding a map pin.",
+      image:"assets/iglesia-ni-cristo-san-vicente.png", source:"User-provided photo and location details" },
+    { id:"lds-local-chapel-san-vicente", n:"Local Denominational Chapel (The Church of Jesus Christ of Latter-day Saints)", t:"Church", category:"Churches",
+      b:"Not verified", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
+      d:"Located in San Vicente, Camarines Norte. Exact barangay and coordinates are still unverified.",
+      image:"assets/lds-local-chapel-san-vicente.png", source:"User-provided photo and location details" },
+    { id:"nuestra-senora-de-dolorosa-chapel", n:"Nuestra Señora de Dolorosa Chapel", t:"Church", category:"Churches",
+      b:"Not verified", lat:null, lng:null, coordinateAccuracy:"pending", placeholder:true,
+      d:"Located in San Vicente, Camarines Norte. Exact barangay and coordinates are still unverified.",
+      source:"User-provided location details" },
+  ];
+  const CATEGORIES = [
+    "Churches", "Resorts", "Tourist Spots", "Barangays", "Government Offices",
+    "Markets & Shops", "Food & Restaurants", "Health Facilities", "Schools", "Transportation",
+  ];
+  const categoryFor = s => {
+    if (s.t === "Church" || s.t === "Parish" || s.t === "Chapel") return "Churches";
+    if (s.t === "Resort") return "Resorts";
+    if (s.t === "Barangay") return "Barangays";
+    if (s.t === "Office") return "Government Offices";
+    if (s.t === "Market") return "Markets & Shops";
+    if (s.t === "Nature" || s.t === "Adventure") return "Tourist Spots";
+    return s.category || "";
+  };
+  /* Exact coordinates from user-provided Google Maps pins override estimates. */
+  const REAL = {
+    "public-market": [14.1041188, 122.8714025],
+    "mananap-river-resort": [14.0663125, 122.8573125],
+    "anahaw-resort": [14.0704375, 122.8690625],
+    "lipa-resort": [14.1077809, 122.8936894],
+    "bh-private-resort": [14.1042057, 122.883621],
+  };
   SITES.forEach(s => {
-    const node = NODES_XY[s.node];
-    if (!node) throw new Error(`Location "${s.id}" references an unknown coordinate node.`);
-    Object.assign(s, xy2ll(...node));
-    if (REAL[s.id]) { s.lat = REAL[s.id][0]; s.lng = REAL[s.id][1]; }
+    if (REAL[s.id]) {
+      s.lat = REAL[s.id][0];
+      s.lng = REAL[s.id][1];
+    } else {
+      const node = NODES_XY[s.node];
+      if (!node) throw new Error(`Location "${s.id}" references an unknown coordinate node.`);
+      Object.assign(s, xy2ll(...node));
+    }
+    s.category = categoryFor(s);
+    if (!CATEGORIES.includes(s.category)) {
+      throw new Error(`Location "${s.id}" has an unsupported category.`);
+    }
+    s.coordinateAccuracy = REAL[s.id] ? "verified" : "approximate";
   });
 
   const SV_BOUNDS = (() => {
@@ -80,7 +137,7 @@
 
   /* ---------- 5. Helpers ---------- */
   const $ = sel => document.querySelector(sel);
-  const site = id => SITES.find(s => s.id === id);
+  const site = id => SITES.find(s => s.id === id) || LOCATION_PLACEHOLDERS.find(s => s.id === id);
   const hav = (a, b) => {
     const R = 6378137, dLat = (b.lat - a.lat) * Math.PI / 180,
           dLng = (b.lng - a.lng) * Math.PI / 180;
@@ -100,7 +157,7 @@
     fav: ld("lm.fav",[]), vis: ld("lm.vis",[]), log: ld("lm.log",[]),
     inside:{}, route:null, sel:null, f:[],
     unread:0, watch:null, walk:null, from:"me", to:"mananap",
-    acts:[], tt:null, warned:false,
+    acts:[], tt:null, warned:false, mapQ:"",
     theme: ld("lm.theme","auto"), q:"",
   };
 
@@ -226,30 +283,51 @@
     waterfall:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4c-2 3-4 6-4 8a4 4 0 0 0 8 0c0-2-2-5-4-8z"/></svg>',
     tree:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l-6 9h4v4h4v-4h4zM11 16v5h2v-5z"/></svg>',
     building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16"/><rect x="6" y="6" width="2" height="2" fill="currentColor"/><rect x="11" y="6" width="2" height="2" fill="currentColor"/><rect x="16" y="6" width="2" height="2" fill="currentColor"/></svg>',
+    market:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1-6H5zM5 10v10h14V10M9 20v-6h6v6M4 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/></svg>',
+    food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c-3 3-3 7 0 9"/></svg>',
+    health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11zM12 9v6M9 12h6"/></svg>',
+    school:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/></svg>',
+    transport:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 11h18M7 18v3M17 18v3M7 8h.01M17 8h.01"/></svg>',
     house:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>',
     adventure:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-12 4 7 3-4 5 9z"/></svg>',
     resort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 20h18M5 20V8l7-5 7 5v12M9 20v-6h6v6"/></svg>',
-    street:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 20L12 4l8 16M8 14h8M6 18h12"/></svg>',
     spot:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.8 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',
   };
 
   const cat = s => {
-    if (s.t === "Barangay") return "house";
-    if (s.t === "Church" || s.t === "Parish" || s.t === "Chapel") return "church";
-    if (s.t === "Adventure") return "adventure";
-    if (s.t === "Resort") return "resort";
+    if (s.category === "Churches") return "church";
+    if (s.category === "Barangays") return "house";
+    if (s.category === "Resorts") return "resort";
+    if (s.category === "Government Offices") return "building";
+    if (s.category === "Markets & Shops") return "market";
+    if (s.category === "Food & Restaurants") return "food";
+    if (s.category === "Health Facilities") return "health";
+    if (s.category === "Schools") return "school";
+    if (s.category === "Transportation") return "transport";
     if (s.id === "mananap") return "waterfall";
-    if (s.t === "Nature") return "tree";
-    if (s.t === "Office") return "street";
+    if (s.t === "Adventure") return "adventure";
+    if (s.category === "Tourist Spots") return "tree";
     return "spot";
   };
+  const CATEGORY_CLASS = {
+    "Churches":"church", "Resorts":"resort", "Tourist Spots":"tourist",
+    "Barangays":"barangay", "Government Offices":"government",
+    "Markets & Shops":"market", "Food & Restaurants":"food",
+    "Health Facilities":"health", "Schools":"school", "Transportation":"transport",
+  };
+  const categoryClass = s => CATEGORY_CLASS[s.category] || "tourist";
+
+  function locationMatchesSearch(s, query) {
+    const text = [s.n, s.b, s.t, s.category, s.d].join(" ").toLowerCase();
+    return !query || text.includes(query.trim().toLowerCase());
+  }
+
+  function categoryMatches(s) {
+    return S.f.length === 0 || S.f.includes(s.category);
+  }
 
   function match(s) {
-    return S.f.length === 0 || S.f.some(category =>
-      category === "Church"
-        ? (s.t === "Church" || s.t === "Parish" || s.t === "Chapel")
-        : s.t === category
-    );
+    return categoryMatches(s) && locationMatchesSearch(s, S.mapQ);
   }
 
   function buildMarkers() {
@@ -258,7 +336,7 @@
     SITES.forEach(s => {
       const c = cat(s);
       const el = document.createElement("div");
-      el.className = `map-pin pin-${c}`;
+      el.className = `map-pin pin-${categoryClass(s)}`;
       el.dataset.id = s.id;
       el.innerHTML = `<div class="body">${ICON[c] || ""}</div>
         <div class="label">${c === "barangay" ? s.b : s.n}</div>`;
@@ -276,16 +354,39 @@
   }
 
   function refreshMarkers() {
+    let found = 0;
+    const pending = LOCATION_PLACEHOLDERS.filter(s =>
+      categoryMatches(s) && locationMatchesSearch(s, S.mapQ)).length;
     SITES.forEach(s => {
       const el = markerEls[s.id];
       if (!el) return;
-      el.classList.toggle("filtered-out", !match(s));
+      const visible = match(s);
+      el.classList.toggle("filtered-out", !visible);
+      if (visible) found++;
       el.classList.toggle("selected", S.sel === s.id);
       const fav = S.fav.includes(s.id);
       const dot = el.querySelector(".fav-dot");
       if (fav && !dot) { const d = document.createElement("div"); d.className = "fav-dot"; el.appendChild(d); }
       else if (!fav && dot) dot.remove();
     });
+    const count = $("#locationCount");
+    if (count) {
+      count.textContent = `${found} mapped location${found === 1 ? "" : "s"} found` +
+        (pending ? ` · ${pending} listing${pending === 1 ? "" : "s"} awaiting verified coordinates` : "");
+    }
+    const empty = $("#locationEmpty");
+    if (empty) {
+      empty.hidden = found > 0;
+      if (!found) {
+        empty.textContent = pending
+          ? `${pending} listing${pending === 1 ? "" : "s"} match, but need verified coordinates before a map pin can be placed. Find them in Explore.`
+          : S.mapQ
+            ? `No mapped locations match "${S.mapQ}" with the selected filters.`
+            : S.f.length
+              ? `No verified locations in ${S.f.join(", ")} yet. Add verified place details and coordinates in app.js before adding map markers.`
+              : "No matching locations found.";
+      }
+    }
   }
 
   /* ---------- 14. Me + geofence ---------- */
@@ -312,6 +413,7 @@
 
   function checkZones() {
     SITES.forEach(s => {
+      if (!Number.isFinite(s.r)) return;
       const inside = hav(S.me, s) <= s.r;
       const was = !!S.inside[s.id];
       if (inside && !was) { S.inside[s.id] = 1; onEnter(s); }
@@ -334,8 +436,8 @@
   }
 
   /* ---------- 15. AI ---------- */
-  function aiRecommend(skip) {
-    return SITES.filter(s => s.id !== skip && s.t !== "Barangay")
+  function aiRecommend(skip, exclude) {
+    return SITES.filter(s => s.id !== skip && s.id !== exclude && s.t !== "Barangay")
       .map(s => {
         let score = -hav(S.me, s) / 100, why = "Closest to you";
         if (!S.vis.includes(s.id)) { score += 4; why = "New to you"; }
@@ -515,22 +617,81 @@
   }
 
   /* ---------- 19. Screens ---------- */
+  const isMappedLocation = s => SITES.includes(s) &&
+    Number.isFinite(s.lat) && Number.isFinite(s.lng);
+  const CATEGORY_ILLUSTRATIONS = {
+    "Churches":"assets/category-churches.svg",
+    "Resorts":"assets/category-resorts.svg",
+    "Tourist Spots":"assets/category-tourist-spots.svg",
+    "Barangays":"assets/category-barangays.svg",
+    "Government Offices":"assets/category-government-offices.svg",
+    "Markets & Shops":"assets/category-markets-shops.svg",
+    "Food & Restaurants":"assets/category-food-restaurants.svg",
+    "Health Facilities":"assets/category-health-facilities.svg",
+    "Schools":"assets/category-schools.svg",
+    "Transportation":"assets/category-transportation.svg",
+  };
+
   function item(s, extra) {
-    const f = S.fav.includes(s.id);
+    const mapped = isMappedLocation(s);
+    const f = mapped && S.fav.includes(s.id);
     const adv = s.t === "Adventure" ? ' <span style="color:#dc2626;font-weight:800">★</span>' : "";
+    const illustration = !s.image;
+    const imageSrc = s.image || CATEGORY_ILLUSTRATIONS[s.category];
+    const image = `<div class="place-media"><img class="place-image" src="${imageSrc}" alt="${s.n}${illustration ? " illustration" : " photo"}" loading="lazy">
+      ${illustration ? '<span class="image-kind">Illustration</span>' : ""}</div>`;
     return `<div class="it" data-open="${s.id}">
-      <div><b>${s.n}${adv}</b><small>${extra || `${s.t}, Brgy. ${s.b}, ${fmt(hav(S.me, s))} away`}</small></div>
-      <button class="heart ${f ? "on" : ""}" data-fav="${s.id}" aria-label="${f ? "Remove from" : "Add to"} favorites">${f ? "♥" : "♡"}</button>
+      ${image}<div class="it-info"><b>${s.n}${adv}</b><small>${extra || `${s.category}, Brgy. ${s.b}, ${fmt(hav(S.me, s))} away`}</small>
+      <p class="it-description">${s.d}</p>
+      ${mapped
+        ? `<button class="btn alt view-map" data-show="${s.id}">View on Map</button>`
+        : '<span class="tag location-pending">Map pin pending verified coordinates</span>'}</div>
+      ${mapped ? `<button class="heart ${f ? "on" : ""}" data-fav="${s.id}" aria-label="${f ? "Remove from" : "Add to"} favorites">${f ? "♥" : "♡"}</button>` : ""}
     </div>`;
   }
 
-  function filtered() {
-    const q = S.q.trim().toLowerCase();
-    const l = SITES
-      .filter(s => !q || (s.n + " " + s.b + " " + s.t).toLowerCase().includes(q))
-      .sort((a, b) => hav(S.me, a) - hav(S.me, b));
-    return l.length ? l.map(s => item(s)).join("")
-      : `<div class="empty">No destination matches "${q.replace(/[<>&"]/g, "")}". Try a barangay name.</div>`;
+  const EXPLORE_SECTIONS = [
+    { title:"Popular Tourist Spots", ids:["mananap"] },
+    { title:"Recommended Resorts", categories:["Resorts"] },
+    { title:"Churches and Religious Places", categories:["Churches"] },
+    { title:"Food and Restaurants", categories:["Food & Restaurants"] },
+    { title:"Government and Public Services", categories:["Government Offices"] },
+    { title:"Hidden Gems of San Vicente", ids:["bio"] },
+    { title:"Barangays and Local Places", categories:["Barangays", "Markets & Shops"] },
+  ];
+
+  function exploreContent() {
+    const q = S.q.trim();
+    const sections = EXPLORE_SECTIONS.map(section => {
+      const entries = SITES.filter(s => s.id !== "canyoneering" &&
+        (section.ids ? section.ids.includes(s.id) : section.categories.includes(s.category)) &&
+        locationMatchesSearch(s, q))
+        .concat(LOCATION_PLACEHOLDERS.filter(s =>
+          (section.ids ? section.ids.includes(s.id) : section.categories.includes(s.category)) &&
+          locationMatchesSearch(s, q)))
+        .sort((a, b) => {
+          const distanceA = isMappedLocation(a) ? hav(S.me, a) : Infinity;
+          const distanceB = isMappedLocation(b) ? hav(S.me, b) : Infinity;
+          return distanceA - distanceB;
+        });
+      return { title:section.title, entries };
+    });
+    const count = sections.reduce((total, section) => total + section.entries.length, 0);
+    const pendingCount = sections.reduce((total, section) =>
+      total + section.entries.filter(s => !isMappedLocation(s)).length, 0);
+    const countLabel = `${count} location${count === 1 ? "" : "s"} found` +
+      (pendingCount ? ` · ${pendingCount} map pin${pendingCount === 1 ? "" : "s"} pending verified coordinates` : "");
+    const contents = count === 0 && q
+      ? `<div class="empty">No verified locations match "${q.replace(/[<>&"]/g, "")}". Try a place, barangay, or category.</div>`
+      : sections.map(section => {
+        if (q && !section.entries.length) return "";
+        return `<section class="explore-section"><h3>${section.title}</h3>
+          ${section.entries.length
+            ? section.entries.map(s => item(s, `${s.category} · Brgy. ${s.b}`)).join("")
+            : '<div class="empty">No verified locations yet. Add verified place details in app.js when available.</div>'}
+        </section>`;
+      }).join("");
+    return { count, countLabel, contents };
   }
 
   function head(t, sub, back) {
@@ -540,11 +701,15 @@
 
   const screens = {
     explore: () => {
-      const adv = SITES.filter(s => s.t === "Adventure").length;
-      return head("Explore", `${S.vis.length} of ${SITES.length} sites found · ${adv} featured adventure`) +
-        `<div class="sug">${aiRecommend().slice(0,2).map(x => item(x.s, `${x.why}, ${fmt(x.d)} away`)).join("")}</div>` +
+      const content = exploreContent();
+      const recommendations = aiRecommend(undefined, "canyoneering").slice(0, 2);
+      return head("Explore", "Browse destinations in San Vicente") +
+        (recommendations.length
+          ? `<section class="recommendations"><h3>Recommended for you</h3><div class="sug">${recommendations.map(x => item(x.s, `${x.why}, ${fmt(x.d)} away`)).join("")}</div></section>`
+          : "") +
         `<input id="q" type="search" placeholder="Search San Vicente attractions" value="${S.q.replace(/[<>&"]/g, "")}" aria-label="Search destinations">
-         <div id="xl">${filtered()}</div>`;
+         <div id="exploreCount" class="location-count">${content.countLabel}</div>
+         <div id="xl">${content.contents}</div>`;
     },
 
     favorites: () => {
@@ -571,15 +736,27 @@
     },
 
     detail: () => {
-      const s = site(S.sel), f = S.fav.includes(s.id);
+      const s = site(S.sel), mapped = isMappedLocation(s), f = mapped && S.fav.includes(s.id);
       const advTag = s.t === "Adventure" ? '<span class="tag" style="background:#fecaca;color:#991b1b">★ Featured activity</span>' : "";
-      return head(s.n, `${s.t}, Brgy. ${s.b}, ${fmt(hav(S.me, s))} away`, "explore") +
-        `<p>${s.d}</p><p class="sub">Pin position is approximate.</p>
+      const illustration = !s.image;
+      const imageSrc = s.image || CATEGORY_ILLUSTRATIONS[s.category];
+      const image = `<div class="detail-media"><img class="detail-image" src="${imageSrc}" alt="${s.n}${illustration ? " illustration" : " photo"}">
+        ${illustration ? '<span class="image-kind">Illustration</span>' : ""}</div>`;
+      if (!mapped) {
+        const barangay = s.b && s.b !== "Not verified" ? ` · Brgy. ${s.b}` : "";
+        return head(s.n, `${s.category}${barangay}`, "explore") + image +
+          `<p>${s.d}</p><span class="tag location-pending">Map pin pending verified coordinates</span>`;
+      }
+      const coordinateNote = s.coordinateAccuracy === "verified" ? "Coordinates verified" : "Approximate pin position";
+      return head(s.n, `${s.category}, Brgy. ${s.b}, ${fmt(hav(S.me, s))} away`, "explore") +
+        image +
+        `<p>${s.d}</p><p class="sub">${coordinateNote}.</p>
         ${advTag}
         <span class="tag">${S.vis.includes(s.id) ? "Visited" : "Not visited yet"}</span>
-        <span class="tag">Alert zone ${s.r} m</span>
+        ${Number.isFinite(s.r) ? `<span class="tag">Alert zone ${s.r} m</span>` : ""}
+        <span class="tag">${coordinateNote}</span>
         <span class="tag">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</span>
-        <b>Self-guided tour</b><ol>${s.tour.map(t => `<li>${t}</li>`).join("")}</ol>
+        ${s.tour && s.tour.length ? `<b>Self-guided tour</b><ol>${s.tour.map(t => `<li>${t}</li>`).join("")}</ol>` : ""}
         <div class="row">
           <button class="btn" data-dir="${s.id}">Get directions</button>
           <button class="btn alt" data-show="${s.id}">Show on map</button>
@@ -613,12 +790,13 @@
   }
 
   function openSite(id) {
+    const s = site(id);
+    if (!s) return;
     S.sel = id;
     S.tab = "detail";
     refreshMarkers();
     render();
-    const s = site(id);
-    focusSite(s, Math.max(map.getZoom(), 15), true);
+    if (isMappedLocation(s)) focusSite(s, Math.max(map.getZoom(), 15), true);
   }
 
   /* ---------- 20. Global clicks ---------- */
@@ -651,6 +829,12 @@
     }
     if (g("data-show")) {
       const s = site(g("data-show"));
+      S.f = [];
+      draftFilter = [];
+      renderDraftFilter();
+      filterToggle.classList.remove("on");
+      S.mapQ = "";
+      gs.value = "";
       S.sel = s.id; S.tab = "map";
       refreshMarkers(); render();
       focusSite(s, 16, false);
@@ -675,7 +859,12 @@
   });
 
   sheet.addEventListener("input", e => {
-    if (e.target.id === "q") { S.q = e.target.value; $("#xl").innerHTML = filtered(); }
+    if (e.target.id === "q") {
+      S.q = e.target.value;
+      const content = exploreContent();
+      $("#exploreCount").textContent = content.countLabel;
+      $("#xl").innerHTML = content.contents;
+    }
   });
   sheet.addEventListener("change", e => {
     if (e.target.id === "sf") S.from = e.target.value;
@@ -702,6 +891,7 @@
   const filterToggle = $("#filterToggle");
   const filterOptions = chips.querySelectorAll("[data-f]");
   const applyFilters = $("#applyFilters"), cancelFilters = $("#cancelFilters");
+  const clearFilters = $("#clearFilters");
   let draftFilter = [...S.f];
   const setFilterMenuOpen = open => {
     chips.hidden = !open;
@@ -728,24 +918,32 @@
       sres.hidden = true;
       return;
     }
-    const q = gs.value.trim().toLowerCase();
     const l = SITES
-      .filter(s => !q || (s.n + " " + s.b + " " + s.t).toLowerCase().includes(q))
+      .filter(match)
       .sort((a, b) => hav(S.me, a) - hav(S.me, b));
-    sres.innerHTML = l.length
-      ? l.map(s => `<div class="sr" data-pick="${s.id}"><span class="pi">${s.t === "Adventure" ? "★" : "📍"}</span><div>
-          <b>${s.n}</b><small>${s.t}, Brgy. ${s.b}, ${fmt(hav(S.me, s))}</small></div></div>`).join("")
-      : '<div class="sr"><div><b>No match</b><small>Try a barangay name in San Vicente</small></div></div>';
+    const pending = LOCATION_PLACEHOLDERS.filter(match);
+    const total = l.length + pending.length;
+    sres.innerHTML = `<div class="sr-count">${total} location${total === 1 ? "" : "s"} found</div>` +
+      (total
+        ? l.map(s => `<div class="sr" data-pick="${s.id}"><span class="pi">${s.t === "Adventure" ? "★" : "📍"}</span><div>
+            <b>${s.n}</b><small>${s.category}, Brgy. ${s.b}, ${fmt(hav(S.me, s))}</small></div></div>`).join("") +
+          pending.map(s => `<div class="sr pending-result"><span class="pi">…</span><div>
+            <b>${s.n}</b><small>${s.category} · Brgy. ${s.b}; map pin pending verification, see Explore</small></div></div>`).join("")
+        : '<div class="sr"><div><b>No match</b><small>Try a location, barangay, or category</small></div></div>');
     sres.hidden = false;
   }
 
   function pick(id) {
     const s = site(id);
-    sres.hidden = true; gs.value = s.n; gs.blur();
+    sres.hidden = true; gs.value = s.n; S.mapQ = s.n; gs.blur();
     openSite(id);
   }
 
-  gs.addEventListener("input", sr);
+  gs.addEventListener("input", () => {
+    S.mapQ = gs.value;
+    refreshMarkers();
+    sr();
+  });
   gs.addEventListener("focus", sr);
   gs.addEventListener("keydown", e => {
     if (e.key === "Enter") {
@@ -788,6 +986,14 @@
   applyFilters.addEventListener("click", () => {
     S.f = [...draftFilter];
     filterToggle.classList.toggle("on", S.f.length > 0);
+    refreshMarkers();
+    sres.hidden = true;
+  });
+  clearFilters.addEventListener("click", () => {
+    S.f = [];
+    draftFilter = [];
+    renderDraftFilter();
+    filterToggle.classList.remove("on");
     refreshMarkers();
     sres.hidden = true;
   });
